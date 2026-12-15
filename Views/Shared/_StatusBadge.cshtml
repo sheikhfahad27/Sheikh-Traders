@@ -1,0 +1,13 @@
+@model string
+@{
+    var badgeClass = Model switch
+    {
+        "Pending" => "bg-warning-subtle text-warning-emphasis",
+        "Processing" => "bg-info-subtle text-info-emphasis",
+        "Shipped" => "bg-primary-subtle text-primary",
+        "Delivered" => "bg-success-subtle text-success",
+        "Cancelled" => "bg-danger-subtle text-danger",
+        _ => "bg-secondary-subtle text-secondary"
+    };
+}
+<span class="badge rounded-pill px-3 py-2 fw-semibold @badgeClass">@Model</span>

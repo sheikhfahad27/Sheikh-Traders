@@ -1,0 +1,80 @@
+@model Product
+@{
+    ViewData["Title"] = Model.Name;
+    var related = ViewBag.RelatedProducts as List<Product> ?? new List<Product>();
+}
+
+<nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none">Store</a></li>
+        <li class="breadcrumb-item">
+            <a asp-action="Index" asp-route-categoryId="@Model.CategoryId" class="text-decoration-none">@Model.Category?.Name</a>
+        </li>
+        <li class="breadcrumb-item active">@Model.Name</li>
+    </ol>
+</nav>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
+    <div class="row g-0">
+        <div class="col-md-6 bg-light d-flex align-items-center justify-content-center p-4">
+            <img src="@Model.ImageUrl" alt="@Model.Name" class="img-fluid rounded-3" style="max-height: 380px;" />
+        </div>
+        <div class="col-md-6 p-4 p-lg-5 d-flex flex-column justify-content-center">
+            <span class="badge bg-primary-subtle text-primary rounded-pill align-self-start px-3 py-2 mb-2">
+                @Model.Category?.Name
+            </span>
+            <h2 class="fw-bold mb-2">@Model.Name</h2>
+            <div class="fs-3 fw-bold text-primary mb-3">$@Model.Price.ToString("N2")</div>
+            <p class="text-muted mb-4">@Model.Description</p>
+
+            <div class="mb-4">
+                @if (Model.Stock > 5)
+                {
+                    <span class="text-success fw-medium"><i class="bi bi-check-circle-fill me-1"></i>In Stock (@Model.Stock available)</span>
+                }
+                else if (Model.Stock > 0)
+                {
+                    <span class="text-warning-emphasis fw-medium"><i class="bi bi-exclamation-circle-fill me-1"></i>Only @Model.Stock left in stock</span>
+                }
+                else
+                {
+                    <span class="text-danger fw-medium"><i class="bi bi-x-circle-fill me-1"></i>Out of Stock</span>
+                }
+            </div>
+
+            <form asp-controller="Cart" asp-action="Add" method="post" class="d-flex gap-3 align-items-center">
+                <input type="hidden" name="productId" value="@Model.Id" />
+                <div class="input-group" style="width: 130px;">
+                    <span class="input-group-text bg-light">Qty</span>
+                    <input type="number" name="quantity" value="1" min="1" max="@Math.Max(1, Model.Stock)" class="form-control text-center" />
+                </div>
+                <button type="submit" class="btn btn-brand btn-lg rounded-pill px-4 flex-grow-1" disabled="@(Model.Stock <= 0)">
+                    <i class="bi bi-cart-plus me-2"></i>Add to Cart
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@if (related.Any())
+{
+    <h5 class="fw-bold mb-3">Related Products</h5>
+    <div class="row g-4">
+        @foreach (var item in related)
+        {
+            <div class="col-sm-6 col-lg-3">
+                <div class="product-card h-100 d-flex flex-column">
+                    <a asp-action="Details" asp-route-id="@item.Id" class="product-img-wrap d-block">
+                        <img src="@item.ImageUrl" alt="@item.Name" />
+                    </a>
+                    <div class="p-3">
+                        <a asp-action="Details" asp-route-id="@item.Id" class="text-decoration-none text-dark">
+                            <h6 class="fw-bold mb-1">@item.Name</h6>
+                        </a>
+                        <div class="fw-bold text-primary">$@item.Price.ToString("N2")</div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
